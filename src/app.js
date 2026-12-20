@@ -1,0 +1,140 @@
+import { DISHES, DAILY_TARGETS } from "./data.js";
+import { suggestNextMeal, totals, reasonFor } from "./engine.js";
+
+const $ = id => document.getElementById(id);
+const state = { eaten: [], mealsDone: 0, lastOptions: [], mealSizes: [] };
+const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const emojiFor = dish => ({Pizza:"🍕",Burger:"🍔","South Indian":"🥞",Biryani:"🍛","Rice Meal":"🍚",Healthy:"🥗",Drink:"🥤",Momos:"🥟",Chinese:"🍜",Wrap:"🌯",Thali:"🍱",Breakfast:"🍳"}[dish.category] || "🍽️");
+
+function settings(){
+  const goal = $("goal").value;
+  const daily = {...DAILY_TARGETS};
+  if(goal === "protein") daily.protein = 90;
+  if(goal === "light"){ daily.kcal = 1800; daily.fat = 55; }
+  return {
+    budget: Math.max(0, Number($("budget").value) || 0),
+    plannedMeals: Number($("meals").value),
+    feePerOrder: Math.max(0, Number($("fee").value) || 0),
+    vegOnly: $("pref").value === "veg",
+    dailyTarget: daily
+  };
+}
+function toast(msg){
+  $("toast").textContent = msg;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"), 2800);
+}
+function logMeal(dishes){
+  const s = settings();
+  if(state.mealsDone >= s.plannedMeals){ toast("All planned meals are already logged. Reset the day to start again."); return; }
+  state.mealSizes.push(dishes.length);
+  state.eaten.push(...dishes);
+  state.mealsDone += 1;
+  render();
+  toast(`Meal ${state.mealsDone} logged: ${dishes.map(d=>d.name).join(" + ")}`);
+  document.querySelector("#suggestions").scrollIntoView({behavior:"smooth"});
+}
+function undo(){
+  if(!state.mealsDone) return;
+  // Remove dishes from the last logged meal using stored meal sizes.
+  const size = state.mealSizes.pop() || 1;
+  state.eaten.splice(state.eaten.length - size, size);
+  state.mealsDone -= 1;
+  render();
+}
+
+function renderBars(eatenTotals, daily){
+  const rows = [
+    ["Calories", eatenTotals.kcal, daily.kcal*0.7, "kcal"],
+    ["Protein", eatenTotals.protein, daily.protein*0.7, "g"],
+    ["Fibre", eatenTotals.fiber, daily.fiber*0.7, "g"],
+    ["Fat", eatenTotals.fat, daily.fat*0.7, "g"],
+    ["Added sugar", eatenTotals.addedSugar, daily.addedSugar*0.7, "g"],
+    ["Sodium", eatenTotals.sodium, daily.sodium*0.7, "mg"]
+  ];
+  $("bars").innerHTML = rows.map(([label,value,target,unit])=>{
+    const pct = Math.min(100, target ? value/target*100 : 0);
+    const cls = value > target ? "over" : (pct >= 70 ? "good" : "");
+    return `<div class="bar-row"><div class="bar-top"><b>${label}</b><span>${Math.round(value)} / ${Math.round(target)} ${unit}</span></div><div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+}
+function render(){
+  const s = settings();
+  if(state.mealsDone > s.plannedMeals){ state.mealsDone = s.plannedMeals; }
+  const result = suggestNextMeal({menu:DISHES, ...s, eatenDishes:state.eaten, mealsDone:state.mealsDone, topK:6});
+  state.lastOptions = result.options;
+  const eatenTotals = totals(state.eaten);
+  $("statSpent").textContent = money(result.spent);
+  $("statSpentNote").textContent = state.mealsDone ? `${state.mealsDone} meal(s) logged, fees included` : "No meal logged yet";
+  $("statLeft").textContent = money(Math.max(0, s.budget - result.spent));
+  $("statCap").textContent = money(result.spendCap);
+  $("statMeals").textContent = result.mealsLeft;
+  $("statMealLabel").textContent = result.mealsLeft ? `Planning meal ${state.mealsDone+1}` : "Day complete";
+  $("suggestTitle").textContent = result.mealsLeft ? `Best combinations for meal ${state.mealsDone+1}` : "Your day is planned";
+  $("suggestSub").textContent = result.mealsLeft
+    ? `Food cap ${money(result.spendCap)} · fee ${money(s.feePerOrder)} reserved · ranked by remaining nutrition.`
+    : "Reset the day to plan again.";
+
+  const eatenBox = $("eatenBox");
+  if(state.eaten.length){
+    eatenBox.classList.remove("hidden");
+    eatenBox.innerHTML = `<b>Logged today:</b> ${state.eaten.map(d=>d.name).join(" · ")}<br><span>${Math.round(eatenTotals.kcal)} kcal · ${Math.round(eatenTotals.protein)}g protein · ${Math.round(eatenTotals.sodium)}mg sodium</span> <button class="log-btn" id="undoBtn" type="button">Undo last meal</button>`;
+    $("undoBtn").onclick = undo;
+  } else eatenBox.classList.add("hidden");
+
+  const cards = $("cards"), empty = $("emptyState");
+  if(!result.options.length){
+    cards.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.textContent = result.mealsLeft === 0
+      ? "All planned meals are logged. Check the day balance below, or reset the day to try another plan."
+      : "No combination fits this budget after reserving fees. Increase the daily budget, reduce the fee per order, or plan fewer meals.";
+  } else {
+    empty.classList.add("hidden");
+    cards.innerHTML = result.options.map((opt,i)=>{
+      const names = opt.dishes.map(d=>d.name).join(" + ");
+      const rests = [...new Set(opt.dishes.map(d=>d.restaurant))].join(" · ");
+      const junk = opt.dishes.some(d=>d.junk);
+      const visual = junk ? "" : (opt.totals.fiber >= 8 ? "light" : "mixed");
+      return `<article class="meal-card">
+        <div class="meal-visual ${visual}"><span class="rank">#${i+1} BEST FIT</span><small>Food ${money(opt.price)} + fee ${money(s.feePerOrder)}</small><div class="price">${money(opt.price + s.feePerOrder)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
+        <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
+        <p class="reason">${reasonFor(opt, state.eaten)}</p>
+        <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}</div>
+        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary" style="display:grid;place-items:center" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name)}">Find on Swiggy</a></div></div>
+      </article>`;
+    }).join("");
+    cards.querySelectorAll("[data-log]").forEach(btn=>{
+      btn.onclick = ()=>logMeal(state.lastOptions[Number(btn.dataset.log)].dishes);
+    });
+  }
+  renderBars(eatenTotals, s.dailyTarget);
+  renderMenu();
+}
+function renderMenu(){
+  const q = $("search").value.trim().toLowerCase();
+  const cat = $("category").value;
+  const vegOnly = $("pref").value === "veg";
+  const list = DISHES.filter(d =>
+    (!vegOnly || d.veg) && (!cat || d.category === cat) &&
+    (!q || `${d.name} ${d.restaurant} ${d.category}`.toLowerCase().includes(q))
+  );
+  $("menuGrid").innerHTML = list.length ? list.map(d=>`
+    <article class="dish"><div class="dish-top"><h3>${d.name}</h3><span class="veg-dot ${d.veg?"":"nonveg"}" title="${d.veg?"Veg":"Non-veg"}"></span></div>
+    <p>${d.restaurant} · ★ ${d.rating} · ${d.time} min<br>${d.kcal} kcal · ${d.protein}g protein · ${d.fiber}g fibre${d.junk?" · Heavy":""}</p>
+    <div class="dish-foot"><strong>${money(d.price)}</strong><button class="log-btn" data-dish="${d.id}" type="button">Log as meal</button></div></article>
+  `).join("") : `<p class="empty">No dish matches that search.</p>`;
+  $("menuGrid").querySelectorAll("[data-dish]").forEach(btn=>{
+    btn.onclick = ()=>logMeal([DISHES.find(d=>d.id===Number(btn.dataset.dish))]);
+  });
+}
+function resetDay(){
+  state.eaten = []; state.mealsDone = 0; state.mealSizes = [];
+  render(); toast("Day reset. Set your budget and plan again.");
+}
+$("category").innerHTML += [...new Set(DISHES.map(d=>d.category))].sort().map(c=>`<option>${c}</option>`).join("");
+["budget","meals","fee","pref","goal"].forEach(id=>$(id).addEventListener("input",render));
+$("search").addEventListener("input",renderMenu);
+$("category").addEventListener("change",renderMenu);
+$("resetTop").onclick = resetDay;
+render();

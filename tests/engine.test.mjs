@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { DISHES, DAILY_TARGETS } from "../src/data.js";
+import { suggestNextMeal, maxFoodSpend, totals } from "../src/engine.js";
+const byName = Object.fromEntries(DISHES.map(d=>[d.name,d]));
+assert.equal(maxFoodSpend(300,40,2),180);
+let r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,topK:50});
+assert.ok(r.options.length>0);
+for(const o of r.options) assert.ok(o.price<=r.spendCap);
+r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,eatenDishes:[byName["Personal Veg Pizza"]],mealsDone:1,topK:50});
+assert.equal(r.spendCap,70);
+for(const o of r.options) assert.ok(150+40+o.price+40<=300);
+r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,eatenDishes:[byName["Chole Bhature"]],mealsDone:1});
+assert.ok(totals(r.options[0].dishes).sodium<1000);
+r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,vegOnly:true,topK:50});
+assert.ok(r.options.every(o=>o.dishes.every(d=>d.veg)));
+console.log("All engine tests passed");

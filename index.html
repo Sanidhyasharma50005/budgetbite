@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BudgetBite — Smart Meals Within Your Budget</title>
+<meta name="description" content="Plan Swiggy meals within a daily budget while balancing the day's nutrition.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23fc8019'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>B</text></svg>">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">B</span><span>Budget<b>Bite</b></span></a>
+  <nav><a href="#planner">Planner</a><a href="#suggestions">Suggestions</a><a href="#menu">Menu</a><a href="#how">How it works</a></nav>
+  <button class="ghost-btn" id="resetTop" type="button">Reset day</button>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">FOR STUDENTS · HOSTEL LIFE · SMART ORDERING</p>
+    <h1>Great meals.<br><span>Within budget.</span><br>Balanced all day.</h1>
+    <p class="hero-sub">Set ₹300 for the day and 2 meals. BudgetBite plans combinations that respect your money — fees included — and balance nutrition. Pizza for lunch? Dinner automatically turns lighter.</p>
+    <div class="hero-points"><span>✓ Fees inside budget</span><span>✓ Nutrition balance</span><span>✓ No healthy-only forcing</span></div>
+  </div>
+  <div class="hero-card" aria-label="Example day plan">
+    <div class="phone-head"><span>Today's plan</span><strong>₹300</strong></div>
+    <div class="mini-meal"><div class="food-tile orange">🍕</div><div><b>Lunch · Personal Veg Pizza</b><small>600 kcal · Junk score high</small></div><strong>₹150</strong></div>
+    <div class="balance-arrow">↓ BudgetBite balances dinner</div>
+    <div class="mini-meal"><div class="food-tile green">🥗</div><div><b>Dinner · Sprouts Salad</b><small>180 kcal · 12g protein · 9g fibre</small></div><strong>₹70</strong></div>
+    <div class="phone-total"><span>Food ₹220 + fees ₹80</span><strong>= ₹300</strong></div>
+  </div>
+</section>
+
+<main>
+<section id="planner" class="panel planner">
+  <div class="section-head"><div><p class="eyebrow">STEP 1</p><h2>Set your day</h2></div><p>Change anything — suggestions update instantly.</p></div>
+  <div class="controls">
+    <label>Daily budget (₹)<input id="budget" type="number" min="80" max="5000" step="10" value="300"></label>
+    <label>Meals to order<select id="meals"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <label>Fee per order (₹)<input id="fee" type="number" min="0" max="200" step="5" value="40"></label>
+    <label>Preference<select id="pref"><option value="all">Veg + Non-veg</option><option value="veg">Veg only</option></select></label>
+    <label>Goal<select id="goal"><option value="normal">Balanced</option><option value="protein">High protein</option><option value="light">Lighter day</option></select></label>
+  </div>
+  <div class="stats">
+    <article><span>Spent so far</span><strong id="statSpent">₹0</strong><small id="statSpentNote">No meal logged yet</small></article>
+    <article><span>Budget left</span><strong id="statLeft">₹300</strong><small>Including future fees</small></article>
+    <article><span>Food cap · next meal</span><strong id="statCap">₹180</strong><small>After reserving fees + later meals</small></article>
+    <article><span>Meals left</span><strong id="statMeals">2</strong><small id="statMealLabel">Planning meal 1</small></article>
+  </div>
+  <div id="eatenBox" class="eaten-box hidden"></div>
+</section>
+
+<section id="suggestions" class="panel">
+  <div class="section-head"><div><p class="eyebrow">STEP 2</p><h2 id="suggestTitle">Best combinations for meal 1</h2></div><p id="suggestSub">Ranked by budget fit + remaining nutrition.</p></div>
+  <div id="cards" class="cards"></div>
+  <p id="emptyState" class="empty hidden"></p>
+</section>
+
+<section class="panel summary">
+  <div class="section-head"><div><p class="eyebrow">DAY BALANCE</p><h2>Nutrition so far</h2></div><p>Targets assume ordered meals supply about 70% of the day.</p></div>
+  <div id="bars" class="bars"></div>
+</section>
+
+<section id="menu" class="panel">
+  <div class="section-head"><div><p class="eyebrow">ALREADY ATE SOMETHING?</p><h2>Log it from the menu</h2></div><p>Example: log pizza or chole bhature, then watch dinner suggestions change.</p></div>
+  <div class="menu-tools">
+    <input id="search" type="search" placeholder="Search pizza, idli, dosa, biryani…">
+    <select id="category"><option value="">All categories</option></select>
+  </div>
+  <div id="menuGrid" class="menu-grid"></div>
+</section>
+
+<section id="how" class="how">
+  <article><span>1</span><h3>Money first</h3><p>Fees for every remaining order and a minimum for later meals are reserved before suggesting this meal.</p></article>
+  <article><span>2</span><h3>Nutrition budget</h3><p>Calories, protein, fibre, fat, sugar and sodium left for the day decide what fits next.</p></article>
+  <article><span>3</span><h3>Junk is allowed</h3><p>No hard-coded “pizza means idli”. A heavy lunch simply makes lighter dinners score better.</p></article>
+</section>
+</main>
+
+<footer>
+  <strong>BudgetBite</strong>
+  <p>Demo project. Prices and nutrition are illustrative estimates, not live Swiggy data and not medical advice. Always verify price, portion and nutrition before ordering.</p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
