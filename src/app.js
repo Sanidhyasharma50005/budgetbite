@@ -3,8 +3,8 @@ import { suggestNextMeal, totals, reasonFor } from "./engine.js";
 
 const $ = id => document.getElementById(id);
 const state = { eaten: [], mealsDone: 0, lastOptions: [], mealSizes: [], fees: [] };
-function save(){ try{ localStorage.setItem("budgetbite", JSON.stringify({eatenIds:state.eaten.map(d=>d.id),mealSizes:state.mealSizes,fees:state.fees,mealsDone:state.mealsDone,budget:$("budget").value,meals:$("meals").value,fee:$("fee").value,pref:$("pref").value,goal:$("goal").value})); }catch(e){} }
-function restore(){ try{ const v=JSON.parse(localStorage.getItem("budgetbite")||"null"); if(!v) return;
+function save(){ try{ localStorage.setItem("budgetbite-prototype-v1", JSON.stringify({eatenIds:state.eaten.map(d=>d.id),mealSizes:state.mealSizes,fees:state.fees,mealsDone:state.mealsDone,budget:$("budget").value,meals:$("meals").value,fee:$("fee").value,pref:$("pref").value,goal:$("goal").value})); }catch(e){} }
+function restore(){ try{ const v=JSON.parse(localStorage.getItem("budgetbite-prototype-v1")||"null"); if(!v) return;
   $("budget").value=v.budget||400; $("meals").value=v.meals||2; $("fee").value=v.fee??30; $("pref").value=v.pref||"all"; $("goal").value=v.goal||"balanced";
   state.eaten=(v.eatenIds||[]).map(id=>DISHES.find(d=>d.id===id)).filter(Boolean);
   state.mealSizes=v.mealSizes||[]; state.fees=v.fees||[]; state.mealsDone=v.mealsDone||0; }catch(e){} }
