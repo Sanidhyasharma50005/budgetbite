@@ -11,7 +11,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="#"><span class="brand-mark">B</span><span>Budget<b>Bite</b></span></a>
-  <nav><a href="#planner">Planner</a><a href="#suggestions">Suggestions</a><a href="#menu">Menu</a><a href="#how">How it works</a></nav>
+  <nav><a href="#planner">Planner</a><a href="#suggestions">Suggestions</a><a href="#weekly">Weekly plan</a><a href="#menu">Menu</a><a href="#how">How it works</a></nav>
   <button class="ghost-btn" id="resetTop" type="button">Reset day</button>
 </header>
 
@@ -38,7 +38,7 @@
     <label>Daily budget (₹)<input id="budget" type="number" min="80" max="5000" step="10" value="400"></label>
     <label>Meals to order<select id="meals"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
     <label>Fee / order (₹)<input id="fee" type="number" min="0" max="200" step="1" value="30"></label>
-    <label>Preference<select id="pref"><option value="all">Veg + Non-veg</option><option value="veg">Veg only</option></select></label>
+    <label>Preference<select id="pref"><option value="all">Veg + Non-veg</option><option value="veg">Veg only</option><option value="nonveg">Non-veg only</option></select></label>
     <label>Goal<select id="goal"><option value="normal">Balanced</option><option value="protein">High protein</option><option value="light">Lighter day</option></select></label>
   </div>
   <div class="stats">
@@ -61,6 +61,16 @@
   <div id="bars" class="bars"></div>
 </section>
 
+
+<section id="weekly" class="panel">
+  <div class="section-head"><div><p class="eyebrow">WEEKLY PLAN</p><h2>Plan your whole week</h2></div><p>Set a weekly budget — BudgetBite splits it across 7 days and balances every day.</p></div>
+  <div class="controls">
+    <label>Weekly budget (₹)<input id="weeklyBudget" type="number" min="500" max="20000" step="100" value="2800"></label>
+    <label>Meals / day<select id="weeklyMeals"><option value="1">1 meal</option><option value="2" selected>2 meals</option><option value="3">3 meals</option></select></label>
+    <label>Weekly summary<span id="weeklySummary" style="font-weight:700;color:var(--ink)">—</span></label>
+  </div>
+  <div id="weeklyGrid" class="menu-grid" style="margin-top:18px"></div>
+</section>
 <section id="menu" class="panel">
   <div class="section-head"><div><p class="eyebrow">ALREADY ATE SOMETHING?</p><h2>Log it from the menu</h2></div><p>Example: log pizza or chole bhature, then watch dinner suggestions change.</p></div>
   <div class="menu-tools">
@@ -79,7 +89,7 @@
 
 <footer>
   <strong>BudgetBite</strong>
-  <p>Demo project. Dishes marked verified were checked near Thatipur, Gwalior on 20 Dec 2026; other prices and nutrition are estimates, not medical advice. Always verify price, portion and nutrition before ordering.</p>
+  <p>Hackathon prototype with dummy data. Prices and nutrition are illustrative, not medical advice.</p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="src/app.js"></script>

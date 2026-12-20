@@ -33,7 +33,7 @@ export function mealTarget(daily,eaten,mealsLeft,plannedMeals,coverage=0.7){
 export function maxFoodSpend(budgetLeft,feePerOrder,mealsLeft,minMealCost=40){
   return Math.max(0,budgetLeft-feePerOrder*mealsLeft-minMealCost*(mealsLeft-1));
 }
-export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,topK=6,taxRate=0.05}){
+export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,nonVegOnly=false,topK=6,taxRate=0.05}){
   const mealsLeft=plannedMeals-mealsDone;
   const spent0=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
   if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:spent0};
@@ -42,7 +42,7 @@ export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeal
   const eaten=totals(eatenDishes);
   const {target,scale}=mealTarget(dailyTarget,eaten,mealsLeft,plannedMeals);
   const previousWasJunk=eatenDishes.some(d=>d.junk);
-  const pool=menu.filter(d=>d.price+(d.packaging||0)<=spendCap && (!vegOnly||d.veg));
+  const pool=menu.filter(d=>d.price+(d.packaging||0)<=spendCap && (!vegOnly||d.veg) && (!nonVegOnly||!d.veg));
   const scored=[];
   for(let n=1;n<=3;n++){
     for(const combo of combinations(pool,n)){

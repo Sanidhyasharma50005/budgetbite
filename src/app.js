@@ -21,6 +21,7 @@ function settings(){
     plannedMeals: Number($("meals").value),
     feePerOrder: Math.min(200, Math.max(0, Number($("fee").value) || 0)),
     vegOnly: $("pref").value === "veg",
+    nonVegOnly: $("pref").value === "nonveg",
     dailyTarget: daily
   };
 }
@@ -111,30 +112,54 @@ function render(){
       const packaging = opt.packaging || 0;
       const gst = (opt.price - discount + packaging) * 0.05;
       const toPay = opt.price - discount + packaging + gst + s.feePerOrder;
-      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">🛒 ${d.name} — add to cart (demo)</a>`).join("");
+      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">🛒 ${d.name} — add to cart</a>`).join("");
       return `<article class="meal-card">
         <div class="meal-visual ${visual}"><span class="rank">#${i+1}${i===0?" BEST FIT":""}</span><small>Total to pay · taxes + fees included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
         <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
         <p class="reason">${reasonFor(opt, state.eaten)}</p>
         <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}</div>
-        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery + platform fee</span><b>${money(s.feePerOrder)}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Prototype demo with dummy data. In production, Swiggy Builders Club API would add this to the real cart.</small></div>
+        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery + platform fee</span><b>${money(s.feePerOrder)}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Prototype with dummy data. In production, Swiggy Builders Club API would add this to the real cart.</small></div>
         <div class="swiggy-items">${searchLinks}</div>
-        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name+" "+opt.dishes[0].restaurant)}`}">Order on Swiggy (demo) ↗</a></div></div>
+        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name+" "+opt.dishes[0].restaurant)}`}">Order on Swiggy ↗</a></div></div>
       </article>`;
     }).join("");
     cards.querySelectorAll("[data-log]").forEach(btn=>{
       btn.onclick = ()=>logMeal(state.lastOptions[Number(btn.dataset.log)].dishes);
     });
   }
-  renderBars(eatenTotals, s.dailyTarget); save();
+  renderBars(eatenTotals, s.dailyTarget); renderWeekly(s); save();
   renderMenu();
+}
+
+function renderWeekly(s){
+  const weeklyBudget = Math.min(20000, Math.max(500, Number($("weeklyBudget").value)||2800));
+  const mealsPerDay = Number($("weeklyMeals").value)||2;
+  const dailyBudget = Math.floor(weeklyBudget/7);
+  const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  let weekTotal=0, weekKcal=0, weekProtein=0;
+  const used=new Set();
+  const cards=days.map((day,di)=>{
+    let eaten=[], dayTotal=0; const mealHtml=[];
+    for(let m=0;m<mealsPerDay;m++){
+      const r=suggestNextMeal({menu:DISHES.filter(d=>!used.has(d.id)),dailyTarget:s.dailyTarget,budget:dailyBudget,feePerOrder:s.feePerOrder,plannedMeals:mealsPerDay,eatenDishes:eaten,mealsDone:m,vegOnly:s.vegOnly,nonVegOnly:s.nonVegOnly,topK:6});
+      const opt=r.options[di % Math.max(1,r.options.length)] || r.options[0];
+      if(!opt){ mealHtml.push(`<p>Meal ${m+1}: no fit in budget</p>`); continue; }
+      opt.dishes.forEach(d=>used.add(d.id)); eaten.push(...opt.dishes);
+      const pay=opt.price*1.05+s.feePerOrder; dayTotal+=pay;
+      mealHtml.push(`<p><b>Meal ${m+1}:</b> ${opt.dishes.map(d=>d.name).join(" + ")}<br><span>${money(pay)} · ${Math.round(opt.totals.kcal)} kcal · ${Math.round(opt.totals.protein)}g protein</span></p>`);
+    }
+    const t=totals(eaten); weekTotal+=dayTotal; weekKcal+=t.kcal; weekProtein+=t.protein;
+    return `<article class="dish"><div class="dish-top"><h3>${day}</h3><strong>${money(dayTotal)}</strong></div>${mealHtml.join("")}<p><b>Day total:</b> ${Math.round(t.kcal)} kcal · ${Math.round(t.protein)}g protein · ${Math.round(t.fiber)}g fibre</p></article>`;
+  }).join("");
+  $("weeklyGrid").innerHTML=cards;
+  $("weeklySummary").textContent=`${money(weekTotal)} of ${money(weeklyBudget)} · ${money(Math.max(0,weeklyBudget-weekTotal))} left · avg ${Math.round(weekKcal/7)} kcal/day · ${Math.round(weekProtein/7)}g protein/day`;
 }
 function renderMenu(){
   const q = $("search").value.trim().toLowerCase();
   const cat = $("category").value;
-  const vegOnly = $("pref").value === "veg";
+  const vegOnly = $("pref").value === "veg"; const nonVegOnly = $("pref").value === "nonveg";
   const list = DISHES.filter(d =>
-    (!vegOnly || d.veg) && (!cat || d.category === cat) &&
+    (!vegOnly || d.veg) && (!nonVegOnly || !d.veg) && (!cat || d.category === cat) &&
     (!q || `${d.name} ${d.restaurant} ${d.category}`.toLowerCase().includes(q))
   );
   $("menuGrid").innerHTML = list.length ? list.map(d=>`
@@ -151,7 +176,7 @@ function resetDay(){
   render(); toast("Day reset. Set your budget and plan again.");
 }
 $("category").innerHTML += [...new Set(DISHES.map(d=>d.category))].sort().map(c=>`<option>${c}</option>`).join("");
-["budget","meals","fee","pref","goal"].forEach(id=>$(id).addEventListener("input",render));
+["budget","meals","fee","pref","goal","weeklyBudget","weeklyMeals"].forEach(id=>$(id).addEventListener("input",render));
 $("search").addEventListener("input",renderMenu);
 $("category").addEventListener("change",renderMenu);
 $("resetTop").onclick = resetDay;
