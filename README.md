@@ -101,3 +101,5 @@ Built in the user's signed-in Swiggy cart, no order placed. In every cart, "Appl
 | Faasos: Masala Paneer Tikka Wrap ₹199 | ₹199 | ₹22.91 | ₹11.10 | ₹17.98 | ₹44 FREE | **₹251** |
 
 GST is 5% of (item total + packaging). Packaging varies sharply by restaurant (₹0–₹38), so BudgetBite now stores packaging per verified dish and reserves it in the budget.
+
+Batch 2 (20 Dec 2026): all remaining 36 dishes verified against nearby Swiggy listings for Thatipur, Gwalior (exact listed name, restaurant, price, rating, delivery time), including Fruit Bowl corrected to Classic Fruit Bowl ₹120 at Fruity Nukkad. Top discount-badge restaurants seen: The Delight 70% up to ₹70; Truth Bowl, LunchBox, Faasos, Firangi Bake 60% up to ₹120 — but web cart coupon tests showed no applicable coupons, so discounts are only applied in BudgetBite when a coupon is verified in-cart.
