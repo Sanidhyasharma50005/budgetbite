@@ -38,7 +38,7 @@ export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeal
   const spent0=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
   if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:spent0};
   const spent=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
-  const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,105*(1+taxRate)+feePerOrder)/(1+taxRate));
+  const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,60*(1+taxRate)+feePerOrder)/(1+taxRate));
   const eaten=totals(eatenDishes);
   const {target,scale}=mealTarget(dailyTarget,eaten,mealsLeft,plannedMeals);
   const previousWasJunk=eatenDishes.some(d=>d.junk);

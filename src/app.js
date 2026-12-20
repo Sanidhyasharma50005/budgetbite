@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const state = { eaten: [], mealsDone: 0, lastOptions: [], mealSizes: [], fees: [] };
 function save(){ try{ localStorage.setItem("budgetbite", JSON.stringify({eatenIds:state.eaten.map(d=>d.id),mealSizes:state.mealSizes,fees:state.fees,mealsDone:state.mealsDone,budget:$("budget").value,meals:$("meals").value,fee:$("fee").value,pref:$("pref").value,goal:$("goal").value})); }catch(e){} }
 function restore(){ try{ const v=JSON.parse(localStorage.getItem("budgetbite")||"null"); if(!v) return;
-  $("budget").value=v.budget||400; $("meals").value=v.meals||2; $("fee").value=v.fee??18; $("pref").value=v.pref||"all"; $("goal").value=v.goal||"balanced";
+  $("budget").value=v.budget||400; $("meals").value=v.meals||2; $("fee").value=v.fee??30; $("pref").value=v.pref||"all"; $("goal").value=v.goal||"balanced";
   state.eaten=(v.eatenIds||[]).map(id=>DISHES.find(d=>d.id===id)).filter(Boolean);
   state.mealSizes=v.mealSizes||[]; state.fees=v.fees||[]; state.mealsDone=v.mealsDone||0; }catch(e){} }
 const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -111,15 +111,15 @@ function render(){
       const packaging = opt.packaging || 0;
       const gst = (opt.price - discount + packaging) * 0.05;
       const toPay = opt.price - discount + packaging + gst + s.feePerOrder;
-      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">🛒 ${d.name} — open on Swiggy, tap ADD ↗</a>`).join("");
+      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">🛒 ${d.name} — add to cart (demo)</a>`).join("");
       return `<article class="meal-card">
-        <div class="meal-visual ${visual}"><span class="rank">#${i+1}${i===0?" BEST FIT":""}</span><small>Estimated final bill · taxes included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
+        <div class="meal-visual ${visual}"><span class="rank">#${i+1}${i===0?" BEST FIT":""}</span><small>Total to pay · taxes + fees included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
         <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
         <p class="reason">${reasonFor(opt, state.eaten)}</p>
-        <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}${opt.dishes.every(d=>d.verified)?'<span class="chip good">✓ Verified nearby price</span>':''}</div>
-        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery fee ${s.feePerOrder<=18&&opt.price>=49?"(FREE · Swiggy One)":""}</span><b>${money(Math.max(0,s.feePerOrder-18))}</b></div><div><span>Platform fee (incl. GST)</span><b>${money(Math.min(18,s.feePerOrder))}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Swiggy opens this dish at ${rests} — tap ADD there to put it in your cart. Exact taxes/packaging are confirmed in the Swiggy cart bill.</small></div>
+        <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}</div>
+        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery + platform fee</span><b>${money(s.feePerOrder)}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Prototype demo with dummy data. In production, Swiggy Builders Club API would add this to the real cart.</small></div>
         <div class="swiggy-items">${searchLinks}</div>
-        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name+" "+opt.dishes[0].restaurant)}`}">Open on Swiggy ↗</a></div></div>
+        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name+" "+opt.dishes[0].restaurant)}`}">Order on Swiggy (demo) ↗</a></div></div>
       </article>`;
     }).join("");
     cards.querySelectorAll("[data-log]").forEach(btn=>{
@@ -140,7 +140,7 @@ function renderMenu(){
   $("menuGrid").innerHTML = list.length ? list.map(d=>`
     <article class="dish"><div class="dish-top"><h3>${d.name}</h3><span class="veg-dot ${d.veg?"":"nonveg"}" title="${d.veg?"Veg":"Non-veg"}"></span></div>
     <p>${d.restaurant} · ★ ${d.rating} · ${d.time} min<br>${d.kcal} kcal · ${d.protein}g protein · ${d.fiber}g fibre${d.junk?" · Heavy":""}</p>
-    <div class="dish-foot"><strong>${money(d.price)}${d.verified?" ✓":""}</strong><span><a class="log-btn" target="_blank" rel="noopener" href="${d.swiggyUrl||`https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">Swiggy ↗</a> <button class="log-btn" data-dish="${d.id}" type="button" aria-label="Log ${d.name} as meal">Log as meal</button></span></div></article>
+    <div class="dish-foot"><strong>${money(d.price)}</strong><span><a class="log-btn" target="_blank" rel="noopener" href="${d.swiggyUrl||`https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">Swiggy ↗</a> <button class="log-btn" data-dish="${d.id}" type="button" aria-label="Log ${d.name} as meal">Log as meal</button></span></div></article>
   `).join("") : `<p class="empty">No dish matches that search.</p>`;
   $("menuGrid").querySelectorAll("[data-dish]").forEach(btn=>{
     btn.onclick = ()=>logMeal([DISHES.find(d=>d.id===Number(btn.dataset.dish))]);
