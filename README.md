@@ -13,6 +13,8 @@ Example: a student sets **₹300 for 2 meals**. If lunch is pizza or chole bhatu
 - Log what you actually ate; next-meal suggestions recalculate instantly
 - Day nutrition progress bars, undo last meal, searchable menu
 - Mobile-responsive Swiggy-inspired orange UI
+- Estimated final bill on every card: item total + GST/taxes (est. 5%) + delivery/platform fee = To Pay, with taxes reserved inside the daily budget
+- "Order on Swiggy" deep links open Swiggy search for each selected item to add to cart
 - No backend required for the MVP — deploy as a static site
 
 ## Run locally
@@ -78,3 +80,7 @@ budgetbite/
 ## Important note
 
 Prices and nutrition values are illustrative demo estimates, not live Swiggy data and not medical advice. Verify them before real use. For production, replace `src/data.js` with a curated verified dataset or an approved official integration.
+
+## Real Swiggy cart integration (next step)
+
+Direct in-app cart/order requires Swiggy Builders Club: its Food MCP server provides restaurant/menu search, `update_food_cart`, `get_food_cart`, coupons and `place_food_order` with OAuth 2.1 + PKCE. Building on localhost needs no approval, but production access is invite/application based and the user's OAuth redirect must be allowlisted. Until that approval, BudgetBite deep-links into Swiggy search and shows an estimated final bill; Swiggy confirms exact taxes, packaging, surge and offers at checkout. Docs: https://mcp.swiggy.com/builders

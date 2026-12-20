@@ -7,8 +7,8 @@ let r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOr
 assert.ok(r.options.length>0);
 for(const o of r.options) assert.ok(o.price<=r.spendCap);
 r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,eatenDishes:[byName["Personal Veg Pizza"]],mealsDone:1,topK:50});
-assert.equal(r.spendCap,70);
-for(const o of r.options) assert.ok(150+40+o.price+40<=300);
+assert.equal(r.spendCap,59);
+for(const o of r.options) assert.ok(150*1.05+40+o.price*1.05+40<=300);
 r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,eatenDishes:[byName["Chole Bhature"]],mealsDone:1});
 assert.ok(totals(r.options[0].dishes).sodium<1000);
 r=suggestNextMeal({menu:DISHES,dailyTarget:DAILY_TARGETS,budget:300,feePerOrder:40,plannedMeals:2,vegOnly:true,topK:50});

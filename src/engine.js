@@ -33,11 +33,11 @@ export function mealTarget(daily,eaten,mealsLeft,plannedMeals,coverage=0.7){
 export function maxFoodSpend(budgetLeft,feePerOrder,mealsLeft,minMealCost=40){
   return Math.max(0,budgetLeft-feePerOrder*mealsLeft-minMealCost*(mealsLeft-1));
 }
-export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,topK=6}){
+export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,topK=6,taxRate=0.05}){
   const mealsLeft=plannedMeals-mealsDone;
   if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:budget};
-  const spent=eatenDishes.reduce((s,d)=>s+d.price,0)+feePerOrder*mealsDone;
-  const spendCap=maxFoodSpend(budget-spent,feePerOrder,mealsLeft);
+  const spent=eatenDishes.reduce((s,d)=>s+d.price*(1+taxRate),0)+feePerOrder*mealsDone;
+  const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,40*(1+taxRate))/(1+taxRate));
   const eaten=totals(eatenDishes);
   const {target,scale}=mealTarget(dailyTarget,eaten,mealsLeft,plannedMeals);
   const previousWasJunk=eatenDishes.some(d=>d.junk);
@@ -63,7 +63,7 @@ export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeal
     picked.push(item); usedMain.add(main);
     if(picked.length===topK) break;
   }
-  return {spendCap,target,scale,options:picked,mealsLeft,spent,eaten};
+  return {spendCap,target,scale,options:picked,mealsLeft,spent,eaten,taxRate};
 }
 export function reasonFor(option,eatenDishes){
   const t=option.totals;

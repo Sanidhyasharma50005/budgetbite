@@ -72,7 +72,7 @@ function render(){
   $("statMealLabel").textContent = result.mealsLeft ? `Planning meal ${state.mealsDone+1}` : "Day complete";
   $("suggestTitle").textContent = result.mealsLeft ? `Best combinations for meal ${state.mealsDone+1}` : "Your day is planned";
   $("suggestSub").textContent = result.mealsLeft
-    ? `Food cap ${money(result.spendCap)} · fee ${money(s.feePerOrder)} reserved · ranked by remaining nutrition.`
+    ? `Food cap ${money(result.spendCap)} before GST · taxes + fee ${money(s.feePerOrder)} reserved · ranked by remaining nutrition.`
     : "Reset the day to plan again.";
 
   const eatenBox = $("eatenBox");
@@ -96,12 +96,17 @@ function render(){
       const rests = [...new Set(opt.dishes.map(d=>d.restaurant))].join(" · ");
       const junk = opt.dishes.some(d=>d.junk);
       const visual = junk ? "" : (opt.totals.fiber >= 8 ? "light" : "mixed");
+      const gst = opt.price * 0.05;
+      const toPay = opt.price + gst + s.feePerOrder;
+      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(d.name)}">🛒 ${d.name} — add on Swiggy ↗</a>`).join("");
       return `<article class="meal-card">
-        <div class="meal-visual ${visual}"><span class="rank">#${i+1} BEST FIT</span><small>Food ${money(opt.price)} + fee ${money(s.feePerOrder)}</small><div class="price">${money(opt.price + s.feePerOrder)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
+        <div class="meal-visual ${visual}"><span class="rank">#${i+1} BEST FIT</span><small>Estimated final bill · taxes included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
         <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
         <p class="reason">${reasonFor(opt, state.eaten)}</p>
         <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}</div>
-        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary" style="display:grid;place-items:center" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name)}">Find on Swiggy</a></div></div>
+        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div><div><span>GST & taxes (est. 5%)</span><b>${money(gst)}</b></div><div><span>Delivery + platform fee</span><b>${money(s.feePerOrder)}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Estimate — Swiggy confirms exact taxes, packaging, surge and offers at checkout.</small></div>
+        <div class="swiggy-items">${searchLinks}</div>
+        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name)}">Order on Swiggy ↗</a></div></div>
       </article>`;
     }).join("");
     cards.querySelectorAll("[data-log]").forEach(btn=>{
