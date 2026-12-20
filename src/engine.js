@@ -35,9 +35,10 @@ export function maxFoodSpend(budgetLeft,feePerOrder,mealsLeft,minMealCost=40){
 }
 export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,topK=6,taxRate=0.05}){
   const mealsLeft=plannedMeals-mealsDone;
-  if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:budget};
+  const spent0=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
+  if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:spent0};
   const spent=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
-  const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,40*(1+taxRate))/(1+taxRate));
+  const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,105*(1+taxRate)+feePerOrder)/(1+taxRate));
   const eaten=totals(eatenDishes);
   const {target,scale}=mealTarget(dailyTarget,eaten,mealsLeft,plannedMeals);
   const previousWasJunk=eatenDishes.some(d=>d.junk);
@@ -48,6 +49,7 @@ export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeal
       const price=combo.reduce((s,d)=>s+d.price,0);
       const packaging=combo.reduce((s,d)=>s+(d.packaging||0),0);
       if(price+packaging>spendCap) continue;
+      if(new Set(combo.map(d=>d.restaurant)).size>1) continue; // one Swiggy cart = one restaurant, one fee
       // A meal should be substantial, not just a drink/snack, unless budget is tiny.
       const t=totals(combo);
       if(spendCap>=70 && t.kcal<220) continue;

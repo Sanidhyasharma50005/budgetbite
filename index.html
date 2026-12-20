@@ -19,11 +19,11 @@
   <div class="hero-copy">
     <p class="eyebrow">FOR STUDENTS · HOSTEL LIFE · SMART ORDERING</p>
     <h1>Great meals.<br><span>Within budget.</span><br>Balanced all day.</h1>
-    <p class="hero-sub">Set ₹300 for the day and 2 meals. BudgetBite plans combinations that respect your money — fees included — and balance nutrition. Pizza for lunch? Dinner automatically turns lighter.</p>
+    <p class="hero-sub">Set ₹400 for the day and 2 meals. BudgetBite plans combinations that respect your money — fees included — and balance nutrition. Pizza for lunch? Dinner automatically turns lighter.</p>
     <div class="hero-points"><span>✓ Fees inside budget</span><span>✓ Nutrition balance</span><span>✓ No healthy-only forcing</span></div>
   </div>
   <div class="hero-card" aria-label="Example day plan">
-    <div class="phone-head"><span>Today's plan</span><strong>₹300</strong></div>
+    <div class="phone-head"><span>Today's plan</span><strong id="heroBudget">₹400</strong></div>
     <div class="mini-meal"><div class="food-tile orange">🍕</div><div><b>Lunch · Personal Veg Pizza</b><small>600 kcal · Junk score high</small></div><strong>₹115</strong></div>
     <div class="balance-arrow">↓ BudgetBite balances dinner</div>
     <div class="mini-meal"><div class="food-tile green">🥗</div><div><b>Dinner · Sprouts Salad</b><small>180 kcal · 12g protein · 9g fibre</small></div><strong>₹119</strong></div>
@@ -35,15 +35,15 @@
 <section id="planner" class="panel planner">
   <div class="section-head"><div><p class="eyebrow">STEP 1</p><h2>Set your day</h2></div><p>Change anything — suggestions update instantly.</p></div>
   <div class="controls">
-    <label>Daily budget (₹)<input id="budget" type="number" min="80" max="5000" step="10" value="300"></label>
+    <label>Daily budget (₹)<input id="budget" type="number" min="80" max="5000" step="10" value="400"></label>
     <label>Meals to order<select id="meals"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-    <label>Fees per order (₹) — platform fee, delivery free with Swiggy One<input id="fee" type="number" min="0" max="200" step="1" value="18"></label>
+    <label>Fee / order (₹)<input id="fee" type="number" min="0" max="200" step="1" value="18"></label>
     <label>Preference<select id="pref"><option value="all">Veg + Non-veg</option><option value="veg">Veg only</option></select></label>
     <label>Goal<select id="goal"><option value="normal">Balanced</option><option value="protein">High protein</option><option value="light">Lighter day</option></select></label>
   </div>
   <div class="stats">
     <article><span>Spent so far</span><strong id="statSpent">₹0</strong><small id="statSpentNote">No meal logged yet</small></article>
-    <article><span>Budget left</span><strong id="statLeft">₹300</strong><small>Including future fees</small></article>
+    <article><span>Budget left</span><strong id="statLeft">₹400</strong><small>Including future fees</small></article>
     <article><span>Food cap · next meal</span><strong id="statCap">₹180</strong><small>After reserving fees + later meals</small></article>
     <article><span>Meals left</span><strong id="statMeals">2</strong><small id="statMealLabel">Planning meal 1</small></article>
   </div>

@@ -2,7 +2,12 @@ import { DISHES, DAILY_TARGETS } from "./data.js";
 import { suggestNextMeal, totals, reasonFor } from "./engine.js";
 
 const $ = id => document.getElementById(id);
-const state = { eaten: [], mealsDone: 0, lastOptions: [], mealSizes: [] };
+const state = { eaten: [], mealsDone: 0, lastOptions: [], mealSizes: [], fees: [] };
+function save(){ try{ localStorage.setItem("budgetbite", JSON.stringify({eatenIds:state.eaten.map(d=>d.id),mealSizes:state.mealSizes,fees:state.fees,mealsDone:state.mealsDone,budget:$("budget").value,meals:$("meals").value,fee:$("fee").value,pref:$("pref").value,goal:$("goal").value})); }catch(e){} }
+function restore(){ try{ const v=JSON.parse(localStorage.getItem("budgetbite")||"null"); if(!v) return;
+  $("budget").value=v.budget||400; $("meals").value=v.meals||2; $("fee").value=v.fee??18; $("pref").value=v.pref||"all"; $("goal").value=v.goal||"balanced";
+  state.eaten=(v.eatenIds||[]).map(id=>DISHES.find(d=>d.id===id)).filter(Boolean);
+  state.mealSizes=v.mealSizes||[]; state.fees=v.fees||[]; state.mealsDone=v.mealsDone||0; }catch(e){} }
 const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const emojiFor = dish => ({Pizza:"🍕",Burger:"🍔","South Indian":"🥞",Biryani:"🍛","Rice Meal":"🍚",Healthy:"🥗",Drink:"🥤",Momos:"🥟",Chinese:"🍜",Wrap:"🌯",Thali:"🍱",Breakfast:"🍳"}[dish.category] || "🍽️");
 
@@ -12,9 +17,9 @@ function settings(){
   if(goal === "protein") daily.protein = 90;
   if(goal === "light"){ daily.kcal = 1800; daily.fat = 55; }
   return {
-    budget: Math.max(0, Number($("budget").value) || 0),
+    budget: Math.min(5000, Math.max(80, Number($("budget").value) || 400)),
     plannedMeals: Number($("meals").value),
-    feePerOrder: Math.max(0, Number($("fee").value) || 0),
+    feePerOrder: Math.min(200, Math.max(0, Number($("fee").value) || 0)),
     vegOnly: $("pref").value === "veg",
     dailyTarget: daily
   };
@@ -27,7 +32,7 @@ function toast(msg){
 function logMeal(dishes){
   const s = settings();
   if(state.mealsDone >= s.plannedMeals){ toast("All planned meals are already logged. Reset the day to start again."); return; }
-  state.mealSizes.push(dishes.length);
+  state.mealSizes.push(dishes.length); state.fees.push(s.feePerOrder);
   state.eaten.push(...dishes);
   state.mealsDone += 1;
   render();
@@ -37,7 +42,7 @@ function logMeal(dishes){
 function undo(){
   if(!state.mealsDone) return;
   // Remove dishes from the last logged meal using stored meal sizes.
-  const size = state.mealSizes.pop() || 1;
+  const size = state.mealSizes.pop() || 1; state.fees.pop();
   state.eaten.splice(state.eaten.length - size, size);
   state.mealsDone -= 1;
   render();
@@ -63,10 +68,13 @@ function render(){
   if(state.mealsDone > s.plannedMeals){ state.mealsDone = s.plannedMeals; }
   const result = suggestNextMeal({menu:DISHES, ...s, eatenDishes:state.eaten, mealsDone:state.mealsDone, topK:6});
   state.lastOptions = result.options;
+  result.spent = state.eaten.reduce((sum,d)=>sum+(d.price+(d.packaging||0))*1.05,0) + state.fees.reduce((a,b)=>a+b,0);
+  if($("heroBudget")) $("heroBudget").textContent = money(s.budget);
+  if(result.spent > s.budget) toast(`Over budget by ${money(result.spent-s.budget)} — undo the last meal or raise the budget.`);
   const eatenTotals = totals(state.eaten);
   $("statSpent").textContent = money(result.spent);
   $("statSpentNote").textContent = state.mealsDone ? `${state.mealsDone} meal(s) logged, fees included` : "No meal logged yet";
-  $("statLeft").textContent = money(Math.max(0, s.budget - result.spent));
+  $("statLeft").textContent = (s.budget-result.spent<0?"−":"") + money(Math.abs(s.budget - result.spent));
   $("statCap").textContent = money(result.spendCap);
   $("statMeals").textContent = result.mealsLeft;
   $("statMealLabel").textContent = result.mealsLeft ? `Planning meal ${state.mealsDone+1}` : "Day complete";
@@ -103,22 +111,22 @@ function render(){
       const packaging = opt.packaging || 0;
       const gst = (opt.price - discount + packaging) * 0.05;
       const toPay = opt.price - discount + packaging + gst + s.feePerOrder;
-      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name)}`}">🛒 ${d.name} — open on Swiggy, tap ADD ↗</a>`).join("");
+      const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="${d.swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">🛒 ${d.name} — open on Swiggy, tap ADD ↗</a>`).join("");
       return `<article class="meal-card">
-        <div class="meal-visual ${visual}"><span class="rank">#${i+1} BEST FIT</span><small>Estimated final bill · taxes included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
+        <div class="meal-visual ${visual}"><span class="rank">#${i+1}${i===0?" BEST FIT":""}</span><small>Estimated final bill · taxes included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
         <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
         <p class="reason">${reasonFor(opt, state.eaten)}</p>
         <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}${opt.dishes.every(d=>d.verified)?'<span class="chip good">✓ Verified nearby price</span>':''}</div>
-        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery fee ${s.feePerOrder<=18?"(FREE · Swiggy One above ₹49)":""}</span><b>${money(Math.max(0,s.feePerOrder-18))}</b></div><div><span>Platform fee (incl. GST)</span><b>${money(Math.min(18,s.feePerOrder))}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Swiggy opens the dish page — tap ADD there to put it in your cart. Exact taxes/packaging are confirmed in the Swiggy cart bill.</small></div>
+        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery fee ${s.feePerOrder<=18&&opt.price>=49?"(FREE · Swiggy One)":""}</span><b>${money(Math.max(0,s.feePerOrder-18))}</b></div><div><span>Platform fee (incl. GST)</span><b>${money(Math.min(18,s.feePerOrder))}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Swiggy opens this dish at ${rests} — tap ADD there to put it in your cart. Exact taxes/packaging are confirmed in the Swiggy cart bill.</small></div>
         <div class="swiggy-items">${searchLinks}</div>
-        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name)}`}">Open on Swiggy ↗</a></div></div>
+        <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="${opt.dishes[0].swiggyUrl || `https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name+" "+opt.dishes[0].restaurant)}`}">Open on Swiggy ↗</a></div></div>
       </article>`;
     }).join("");
     cards.querySelectorAll("[data-log]").forEach(btn=>{
       btn.onclick = ()=>logMeal(state.lastOptions[Number(btn.dataset.log)].dishes);
     });
   }
-  renderBars(eatenTotals, s.dailyTarget);
+  renderBars(eatenTotals, s.dailyTarget); save();
   renderMenu();
 }
 function renderMenu(){
@@ -132,14 +140,14 @@ function renderMenu(){
   $("menuGrid").innerHTML = list.length ? list.map(d=>`
     <article class="dish"><div class="dish-top"><h3>${d.name}</h3><span class="veg-dot ${d.veg?"":"nonveg"}" title="${d.veg?"Veg":"Non-veg"}"></span></div>
     <p>${d.restaurant} · ★ ${d.rating} · ${d.time} min<br>${d.kcal} kcal · ${d.protein}g protein · ${d.fiber}g fibre${d.junk?" · Heavy":""}</p>
-    <div class="dish-foot"><strong>${money(d.price)}</strong><button class="log-btn" data-dish="${d.id}" type="button">Log as meal</button></div></article>
+    <div class="dish-foot"><strong>${money(d.price)}${d.verified?" ✓":""}</strong><span><a class="log-btn" target="_blank" rel="noopener" href="${d.swiggyUrl||`https://www.swiggy.com/search?query=${encodeURIComponent(d.name+" "+d.restaurant)}`}">Swiggy ↗</a> <button class="log-btn" data-dish="${d.id}" type="button" aria-label="Log ${d.name} as meal">Log as meal</button></span></div></article>
   `).join("") : `<p class="empty">No dish matches that search.</p>`;
   $("menuGrid").querySelectorAll("[data-dish]").forEach(btn=>{
     btn.onclick = ()=>logMeal([DISHES.find(d=>d.id===Number(btn.dataset.dish))]);
   });
 }
 function resetDay(){
-  state.eaten = []; state.mealsDone = 0; state.mealSizes = [];
+  state.eaten = []; state.mealsDone = 0; state.mealSizes = []; state.fees = [];
   render(); toast("Day reset. Set your budget and plan again.");
 }
 $("category").innerHTML += [...new Set(DISHES.map(d=>d.category))].sort().map(c=>`<option>${c}</option>`).join("");
@@ -147,4 +155,5 @@ $("category").innerHTML += [...new Set(DISHES.map(d=>d.category))].sort().map(c=
 $("search").addEventListener("input",renderMenu);
 $("category").addEventListener("change",renderMenu);
 $("resetTop").onclick = resetDay;
+restore();
 render();
