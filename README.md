@@ -88,3 +88,16 @@ Direct in-app cart/order requires Swiggy Builders Club: its Food MCP server prov
 ## Verified nearby prices (20 Dec 2026)
 
 Checked on the user's Swiggy account for Thatipur, Gwalior: Poha ₹70 (Radha Ki Rasoi), Idli Sambar ₹84 (Indian Coffee House), Masala Dosa ₹129 (The Urban Fork), Dal Rice ₹115 (Radhika Bhojanalay), Rajma Chawal ₹148 (Indian Food Court), Chole Bhature ₹90 (Jai Maa Kali), Margherita Regular ₹115 (Domino's), Veg Biryani ₹180 (Shree Ji), Paneer Roll ₹189 (Shere Punjab), Sprouts Salad ₹119 (Jageshwari Juice Center), Curd Rice ₹125 (Indian Coffee House), Veg Thali ₹179 (The Urban Fork). Charges seen: restaurant GST 5%, platform fee ₹17.98 incl. GST, delivery ₹37 waived by Swiggy One (free delivery above ₹49 on many restaurants), no packaging charge in the sample bill, and no coupon codes available for the checked cart — so the site defaults fees to ₹18/order and applies no coupon discount. Prices/offers change; re-verify before relying on them.
+
+## Exact Swiggy cart bills checked (20 Dec 2026, Thatipur)
+
+Built in the user's signed-in Swiggy cart, no order placed. In every cart, "Apply Coupon" showed **No Coupons Found** on Swiggy web despite percent-off badges seen in listings — so no coupon discount is applied in BudgetBite until a real applicable coupon is verified. Only saving: Swiggy One free delivery.
+
+| Cart | Item total | Packaging | GST | Platform | Delivery | To Pay |
+|---|---:|---:|---:|---:|---:|---:|
+| Truth Bowl: Rajma Chawal Bowl ₹199 + Dal Makhani Bowl ₹209 | ₹408 | ₹37.64 | ₹22.28 | ₹17.98 | ₹44 FREE | **₹486** |
+| The Delight: Dal Tadka ₹179 + Sev Bhaji ₹169 | ₹348 | ₹5.00 | ₹17.65 | ₹17.98 | ₹44 FREE | **₹389** |
+| The Urban Fork: Veg Thali ₹179 + Masala Dosa ₹129 | ₹308 | ₹0 | ₹15.40 | ₹17.98 | ₹39 FREE | **₹341** |
+| Faasos: Masala Paneer Tikka Wrap ₹199 | ₹199 | ₹22.91 | ₹11.10 | ₹17.98 | ₹44 FREE | **₹251** |
+
+GST is 5% of (item total + packaging). Packaging varies sharply by restaurant (₹0–₹38), so BudgetBite now stores packaging per verified dish and reserves it in the budget.

@@ -96,15 +96,20 @@ function render(){
       const rests = [...new Set(opt.dishes.map(d=>d.restaurant))].join(" · ");
       const junk = opt.dishes.some(d=>d.junk);
       const visual = junk ? "" : (opt.totals.fiber >= 8 ? "light" : "mixed");
-      const gst = opt.price * 0.05;
-      const toPay = opt.price + gst + s.feePerOrder;
+      const offerDish = opt.dishes.find(d=>d.offer);
+      const sameRestaurant = new Set(opt.dishes.map(d=>d.restaurant)).size === 1;
+      const discount = (offerDish && sameRestaurant && opt.price >= (offerDish.offer.minOrder||0))
+        ? Math.min(offerDish.offer.cap, Math.round(opt.price * offerDish.offer.percent/100)) : 0;
+      const packaging = opt.packaging || 0;
+      const gst = (opt.price - discount + packaging) * 0.05;
+      const toPay = opt.price - discount + packaging + gst + s.feePerOrder;
       const searchLinks = opt.dishes.map(d=>`<a class="swiggy-item" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(d.name)}">🛒 ${d.name} — add on Swiggy ↗</a>`).join("");
       return `<article class="meal-card">
         <div class="meal-visual ${visual}"><span class="rank">#${i+1} BEST FIT</span><small>Estimated final bill · taxes included</small><div class="price">${money(toPay)}</div><div class="emoji">${emojiFor(opt.dishes[0])}</div></div>
         <div class="meal-body"><h3>${names}</h3><div class="restaurant">${rests} · ★ ${opt.dishes[0].rating} · ${opt.dishes[0].time} min</div>
         <p class="reason">${reasonFor(opt, state.eaten)}</p>
         <div class="chips"><span class="chip">${Math.round(opt.totals.kcal)} kcal</span><span class="chip good">${Math.round(opt.totals.protein)}g protein</span><span class="chip good">${Math.round(opt.totals.fiber)}g fibre</span><span class="chip ${opt.totals.sodium>1000?"warn":""}">${Math.round(opt.totals.sodium)}mg sodium</span>${junk?'<span class="chip warn">Heavy / junk</span>':'<span class="chip good">Balanced</span>'}${opt.dishes.every(d=>d.verified)?'<span class="chip good">✓ Verified nearby price</span>':''}</div>
-        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div><div><span>GST & taxes (est. 5%)</span><b>${money(gst)}</b></div><div><span>Delivery fee ${s.feePerOrder<=18?"(FREE · Swiggy One above ₹49)":""}</span><b>${money(Math.max(0,s.feePerOrder-18))}</b></div><div><span>Platform fee (incl. GST)</span><b>${money(Math.min(18,s.feePerOrder))}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Estimate — Swiggy confirms exact taxes, packaging, surge and offers at checkout.</small></div>
+        <div class="bill"><div><span>Item total</span><b>${money(opt.price)}</b></div>${discount?`<div><span>Coupon discount (${offerDish.offer.label})</span><b style="color:var(--green)">−${money(discount)}</b></div>`:""}${packaging?`<div><span>Restaurant packaging</span><b>${money(packaging)}</b></div>`:""}<div><span>Restaurant GST (5%)</span><b>${money(gst)}</b></div><div><span>Delivery fee ${s.feePerOrder<=18?"(FREE · Swiggy One above ₹49)":""}</span><b>${money(Math.max(0,s.feePerOrder-18))}</b></div><div><span>Platform fee (incl. GST)</span><b>${money(Math.min(18,s.feePerOrder))}</b></div><div class="bill-total"><span>To pay</span><b>${money(toPay)}</b></div><small>Estimate — Swiggy confirms exact taxes, packaging, surge and offers at checkout.</small></div>
         <div class="swiggy-items">${searchLinks}</div>
         <div class="card-actions"><button class="primary" data-log="${i}" type="button">I ate this</button><a class="secondary order-btn" target="_blank" rel="noopener" href="https://www.swiggy.com/search?query=${encodeURIComponent(opt.dishes[0].name)}">Order on Swiggy ↗</a></div></div>
       </article>`;

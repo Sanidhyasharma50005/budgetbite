@@ -36,22 +36,23 @@ export function maxFoodSpend(budgetLeft,feePerOrder,mealsLeft,minMealCost=40){
 export function suggestNextMeal({menu,dailyTarget,budget,feePerOrder,plannedMeals,eatenDishes=[],mealsDone=0,vegOnly=false,topK=6,taxRate=0.05}){
   const mealsLeft=plannedMeals-mealsDone;
   if(mealsLeft<=0) return {spendCap:0,target:null,options:[],mealsLeft:0,spent:budget};
-  const spent=eatenDishes.reduce((s,d)=>s+d.price*(1+taxRate),0)+feePerOrder*mealsDone;
+  const spent=eatenDishes.reduce((s,d)=>s+(d.price+(d.packaging||0))*(1+taxRate),0)+feePerOrder*mealsDone;
   const spendCap=Math.floor(maxFoodSpend(budget-spent,feePerOrder,mealsLeft,40*(1+taxRate))/(1+taxRate));
   const eaten=totals(eatenDishes);
   const {target,scale}=mealTarget(dailyTarget,eaten,mealsLeft,plannedMeals);
   const previousWasJunk=eatenDishes.some(d=>d.junk);
-  const pool=menu.filter(d=>d.price<=spendCap && (!vegOnly||d.veg));
+  const pool=menu.filter(d=>d.price+(d.packaging||0)<=spendCap && (!vegOnly||d.veg));
   const scored=[];
   for(let n=1;n<=3;n++){
     for(const combo of combinations(pool,n)){
       const price=combo.reduce((s,d)=>s+d.price,0);
-      if(price>spendCap) continue;
+      const packaging=combo.reduce((s,d)=>s+(d.packaging||0),0);
+      if(price+packaging>spendCap) continue;
       // A meal should be substantial, not just a drink/snack, unless budget is tiny.
       const t=totals(combo);
       if(spendCap>=70 && t.kcal<220) continue;
       const score=mealPenalty(t,target,scale,combo.filter(d=>d.junk).length,previousWasJunk);
-      scored.push({score,price,dishes:combo,totals:t});
+      scored.push({score,price,packaging,dishes:combo,totals:t});
     }
   }
   scored.sort((a,b)=>a.score-b.score||a.price-b.price);

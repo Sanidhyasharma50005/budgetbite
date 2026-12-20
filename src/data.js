@@ -47,6 +47,11 @@ export const DISHES = [
   {id:45,name:"Roti + Mix Veg",restaurant:"Home Style Kitchen",price:90,veg:true,kcal:430,protein:12,fat:14,addedSugar:3,fiber:9,sodium:720,junk:false,category:"North Indian",rating:4.3,time:24},
   {id:46,name:"Roti + Dal Tadka",restaurant:"Home Style Kitchen",price:95,veg:true,kcal:470,protein:16,fat:13,addedSugar:2,fiber:10,sodium:820,junk:false,category:"North Indian",rating:4.4,time:25},
   {id:47,name:"Chicken Curry + Rice",restaurant:"Biryani Blues",price:165,veg:false,kcal:700,protein:36,fat:28,addedSugar:4,fiber:5,sodium:1300,junk:false,category:"Rice Meal",rating:4.5,time:34},
-  {id:48,name:"Paneer Tikka (6 pc)",restaurant:"Delhi Darbar",price:150,veg:true,kcal:390,protein:24,fat:26,addedSugar:4,fiber:4,sodium:980,junk:false,category:"Starter",rating:4.5,time:28}
+  {id:48,name:"Paneer Tikka (6 pc)",restaurant:"Delhi Darbar",price:150,veg:true,kcal:390,protein:24,fat:26,addedSugar:4,fiber:4,sodium:980,junk:false,category:"Starter",rating:4.5,time:28},
+  {id:49,name:"Rajma Chawal Bowl",restaurant:"Truth Bowl",price:199,veg:true,kcal:560,protein:18,fat:14,addedSugar:3,fiber:12,sodium:950,junk:false,category:"Rice Meal",rating:4.3,time:30,verified:true,packaging:18.82},
+  {id:50,name:"Dal Makhani Bowl",restaurant:"Truth Bowl",price:209,veg:true,kcal:580,protein:17,fat:22,addedSugar:3,fiber:10,sodium:1000,junk:false,category:"Rice Meal",rating:4.3,time:30,verified:true,packaging:18.82},
+  {id:51,name:"Dal Tadka (Half)",restaurant:"The Delight",price:179,veg:true,kcal:380,protein:14,fat:16,addedSugar:2,fiber:8,sodium:850,junk:false,category:"North Indian",rating:4.2,time:30,verified:true,packaging:2.5},
+  {id:52,name:"Sev Bhaji (Half)",restaurant:"The Delight",price:169,veg:true,kcal:420,protein:11,fat:24,addedSugar:3,fiber:6,sodium:1100,junk:false,category:"North Indian",rating:4.1,time:30,verified:true,packaging:2.5},
+  {id:53,name:"Masala Paneer Tikka Wrap",restaurant:"Faasos",price:199,veg:true,kcal:520,protein:22,fat:24,addedSugar:5,fiber:5,sodium:1050,junk:false,category:"Wrap",rating:4.2,time:30,verified:true,packaging:22.91}
 ];
 export const DAILY_TARGETS = {kcal:2100,protein:60,fiber:30,fat:70,addedSugar:50,sodium:2000};
