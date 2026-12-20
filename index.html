@@ -24,10 +24,10 @@
   </div>
   <div class="hero-card" aria-label="Example day plan">
     <div class="phone-head"><span>Today's plan</span><strong>₹300</strong></div>
-    <div class="mini-meal"><div class="food-tile orange">🍕</div><div><b>Lunch · Personal Veg Pizza</b><small>600 kcal · Junk score high</small></div><strong>₹150</strong></div>
+    <div class="mini-meal"><div class="food-tile orange">🍕</div><div><b>Lunch · Personal Veg Pizza</b><small>600 kcal · Junk score high</small></div><strong>₹115</strong></div>
     <div class="balance-arrow">↓ BudgetBite balances dinner</div>
-    <div class="mini-meal"><div class="food-tile green">🥗</div><div><b>Dinner · Sprouts Salad</b><small>180 kcal · 12g protein · 9g fibre</small></div><strong>₹70</strong></div>
-    <div class="phone-total"><span>Food ₹220 + fees ₹80</span><strong>= ₹300</strong></div>
+    <div class="mini-meal"><div class="food-tile green">🥗</div><div><b>Dinner · Sprouts Salad</b><small>180 kcal · 12g protein · 9g fibre</small></div><strong>₹119</strong></div>
+    <div class="phone-total"><span>Food ₹234 + GST ₹12 + platform ₹36, delivery FREE</span><strong>≈ ₹282</strong></div>
   </div>
 </section>
 
@@ -37,7 +37,7 @@
   <div class="controls">
     <label>Daily budget (₹)<input id="budget" type="number" min="80" max="5000" step="10" value="300"></label>
     <label>Meals to order<select id="meals"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-    <label>Fee per order (₹)<input id="fee" type="number" min="0" max="200" step="5" value="40"></label>
+    <label>Fees per order (₹) — platform fee, delivery free with Swiggy One<input id="fee" type="number" min="0" max="200" step="1" value="18"></label>
     <label>Preference<select id="pref"><option value="all">Veg + Non-veg</option><option value="veg">Veg only</option></select></label>
     <label>Goal<select id="goal"><option value="normal">Balanced</option><option value="protein">High protein</option><option value="light">Lighter day</option></select></label>
   </div>
@@ -79,7 +79,7 @@
 
 <footer>
   <strong>BudgetBite</strong>
-  <p>Demo project. Prices and nutrition are illustrative estimates, not live Swiggy data and not medical advice. Always verify price, portion and nutrition before ordering.</p>
+  <p>Demo project. Dishes marked verified were checked near Thatipur, Gwalior on 20 Dec 2026; other prices and nutrition are estimates, not medical advice. Always verify price, portion and nutrition before ordering.</p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="src/app.js"></script>

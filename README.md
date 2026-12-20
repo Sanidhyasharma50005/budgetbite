@@ -84,3 +84,7 @@ Prices and nutrition values are illustrative demo estimates, not live Swiggy dat
 ## Real Swiggy cart integration (next step)
 
 Direct in-app cart/order requires Swiggy Builders Club: its Food MCP server provides restaurant/menu search, `update_food_cart`, `get_food_cart`, coupons and `place_food_order` with OAuth 2.1 + PKCE. Building on localhost needs no approval, but production access is invite/application based and the user's OAuth redirect must be allowlisted. Until that approval, BudgetBite deep-links into Swiggy search and shows an estimated final bill; Swiggy confirms exact taxes, packaging, surge and offers at checkout. Docs: https://mcp.swiggy.com/builders
+
+## Verified nearby prices (20 Dec 2026)
+
+Checked on the user's Swiggy account for Thatipur, Gwalior: Poha ₹70 (Radha Ki Rasoi), Idli Sambar ₹84 (Indian Coffee House), Masala Dosa ₹129 (The Urban Fork), Dal Rice ₹115 (Radhika Bhojanalay), Rajma Chawal ₹148 (Indian Food Court), Chole Bhature ₹90 (Jai Maa Kali), Margherita Regular ₹115 (Domino's), Veg Biryani ₹180 (Shree Ji), Paneer Roll ₹189 (Shere Punjab), Sprouts Salad ₹119 (Jageshwari Juice Center), Curd Rice ₹125 (Indian Coffee House), Veg Thali ₹179 (The Urban Fork). Charges seen: restaurant GST 5%, platform fee ₹17.98 incl. GST, delivery ₹37 waived by Swiggy One (free delivery above ₹49 on many restaurants), no packaging charge in the sample bill, and no coupon codes available for the checked cart — so the site defaults fees to ₹18/order and applies no coupon discount. Prices/offers change; re-verify before relying on them.
